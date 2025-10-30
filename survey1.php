@@ -3,111 +3,81 @@ session_start();
 include_once 'config/db.php';
 
 // Check if this survey has already been submitted in the current session
-$session_key = 'survey_submitted_area3';
+$session_key = 'survey_submitted_area1';
 if (isset($_SESSION[$session_key]) && $_SESSION[$session_key] === true) {
-    header("Location: ../submission_success.php");
+    header("Location: survey2.php");
     exit();
 }
 
-// Define scoring parameters and max points for C. Community Service
+// Define scoring parameters and max points for A. Professional Development
 $scoring_structure = [
-    'community_service' => [
-        'label' => 'C. Community Service',
+    'professional_development' => [
+        'label' => 'A. Professional Development',
         'max_total' => 100,
         'items' => [
-            'teaching_experience' => [
-                'label' => '1. Teaching experience',
-                'max' => 25,
+            'academic_achievement' => [
+                'label' => '1. Academic Achievement',
                 'sub_items' => [
-                    'at_mother_unit' => [
-                        'label' => '1.1 At the mother unit of DMSF',
-                        'max' => 25,
-                        'details' => [
-                            '2 points per year for full time teaching load',
-                            '1 point per year for part time teaching load'
-                        ]
-                    ],
-                    'in_other_units' => [
-                        'label' => '1.2 In other units of the DMSF or other schools',
-                        'max' => 25,
-                        'details' => [
-                            '1 point per year for part time teaching load'
-                        ]
-                    ]
-                ]
-            ],
-            'leadership_and_service' => [
-                'label' => '2. Leadership and Service in the college / school',
-                'max' => 60,
-                'sub_items' => [
-                    'administrative_service' => [
-                        'label' => '2.1 Administrative service to mother unit',
-                        'max' => 30,
-                        'details' => [
-                            '5 points per year as Dean (20 points maximum)',
-                            'points per year as Asst. Dean / College Secretary (15 points maximum)',
-                            'points per year as Department Chair (10 points maximum)',
-                            '1 point per year as Section Head (8 points maximum)'
-                        ]
-                    ],
-                    'academic_committees' => [
-                        'label' => '2.2 Participation in Academic Committees',
-                        'max' => 10,
-                        'details' => [
-                            '1 point per year as Committee Chairman (5 points maximum)',
-                            '0.5 point per year as Committee Member (5 points maximum)'
-                        ]
-                    ],
-                    'school_activities' => [
-                        'label' => '2.3 Participation in School Activities',
-                        'max' => 20,
+                    'graduate_degrees' => [
+                        'label' => '1.1 Graduate degrees within the field of teaching or specialty',
                         'sub_items' => [
-                            'faculty_development' => [
-                                'label' => '2.3.1 Faculty Development (10 points maximum)',
-                                'max' => 10,
+                            'master_degree' => [
+                                'label' => "Master's Degree / Board Certified Specialty, or",
+                                'max_total' => 25,
                                 'details' => [
-                                    '0.2 point per seminar as participant (5 points maximum)',
-                                    '0.5 point per seminar as organizer (4 points maximum)',
-                                    '1 point per seminar as speaker (6 points maximum)'
+                                    'Masteral graduate units earned within the last five years:',
+                                    '1 point for every 2 units earned not exceeding 15 points',
+                                    'points for passing the comprehensive exam',
+                                    '5 points for thesis passed'
                                 ]
                             ],
-                            'faculty_meetings' => [
-                                'label' => '2.3.2 Faculty Meetings (5 points maximum)',
-                                'max' => 5
-                            ],
-                            'other_official_school_activities' => [
-                                'label' => '2.3.3 Other Official School Activities (5 points maximum)',
-                                'max' => 5
+                            'phd_degree' => [
+                                'label' => 'Ph.D. Degree / Board Certified Sub-Specialty, or',
+                                'max_total' => 25,
+                                'details' => [
+                                    'Doctoral graduate units earned within the last five years:',
+                                    '1 point for every 2 units earned not exceeding 15 pts.',
+                                    'points for passing the comprehensive exam',
+                                    '5 points for dissertation passed'
+                                ]
                             ]
                         ]
                     ]
                 ]
             ],
-            'student_advising' => [
-                'label' => '3. Student Advising',
-                'max' => 10,
-                'sub_items' => [
-                    'independent_study' => [
-                        'label' => '3.1 Independent Study:',
-                        'max' => 5,
-                        'details' => [
-                            '1 point per student (5 points maximum)'
-                        ]
-                    ],
-                    'academic_advising' => [
-                        'label' => '3.2 Academic Advising:',
-                        'max' => 5,
-                        'details' => [
-                            '0.5 point per student (5 points maximum)'
-                        ]
-                    ]
+            'advance_training' => [
+                'label' => '1.2 Advance Training or postgraduate training in accredited programs in the field of teaching or specialty',
+                'max_total' => 10,
+                'details' => [
+                    'Per attendance not exceeding 10 points:',
+                    '1 point for every 12-hour to less than one month training',
+                    'points for every 1-month to less than 3-month training',
+                    'points for every 3-month to less than 6-month training',
+                    '4 points for every 6-month or more training'
                 ]
             ],
-            'public_service_extension' => [
-                'label' => '4. Public Service Extension',
-                'max' => 5,
+            'research_publication' => [
+                'label' => '1.3 Research and Publication within the field of teaching or specialty',
+                'max_total' => 25,
                 'details' => [
-                    '1 point per participation in health-related activities (5 points maximum)'
+                    '10 points for one or two original research unpublished',
+                    '15 points for one or two original research published',
+                    '25 points for three or more original research published'
+                ]
+            ],
+            'affiliation' => [
+                'label' => '1.4. Affiliation with professional organizations within the field of teaching or specialty:',
+                'max_total' => 10,
+                'details' => [
+                    '1 point for each membership not exceeding 5 points',
+                    '1 point for each official position not exceeding 5 points'
+                ]
+            ],
+            'honors_special_recognitions' => [
+                'label' => '1.5. Honors and Special Recognitions within the field of teaching or specialty',
+                'max_total' => 5,
+                'details' => [
+                    '1 point per commendation not exceeding 5 points'
                 ]
             ]
         ]
@@ -117,36 +87,53 @@ $scoring_structure = [
 $errors = [];
 $scores = [];
 
+// Define a mapping from scoring_structure keys to database column names
+$column_mapping = [
+    'academic_achievement_graduate_degrees_master_degree' => 'master_degree',
+    'academic_achievement_graduate_degrees_phd_degree' => 'phd_degree',
+    'advance_training' => 'advance_training',
+    'research_publication' => 'research_publication',
+    'affiliation' => 'professional_affiliation',
+    'honors_special_recognitions' => 'honors_recognitions',
+];
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    foreach ($scoring_structure['community_service']['items'] as $section_key => $section_data) {
-        if (isset($section_data['sub_items'])) {
-            foreach ($section_data['sub_items'] as $item_key => $item_data) {
-                if (isset($item_data['sub_items'])) {
-                    foreach ($item_data['sub_items'] as $sub_item_key => $sub_item_data) {
-                        $full_name = $section_key . '_' . $item_key . '_' . $sub_item_key;
-                        $score = isset($_POST[$full_name]) ? (int)$_POST[$full_name] : 0;
-                        if ($score > $sub_item_data['max']) {
-                            $errors[] = "Score for '{$sub_item_data['label']}' cannot exceed {$sub_item_data['max']} points.";
+    foreach ($scoring_structure['professional_development']['items'] as $item_key => $item_data) {
+        if (isset($item_data['sub_items'])) {
+            foreach ($item_data['sub_items'] as $sub_item_key => $sub_item_data) {
+                if (isset($sub_item_data['sub_items'])) {
+                    foreach ($sub_item_data['sub_items'] as $sub_sub_item_key => $sub_sub_item_data) {
+                        $input_name = $item_key . '_' . $sub_item_key . '_' . $sub_sub_item_key;
+                        $db_column_name = $column_mapping[$input_name] ?? $sub_sub_item_key;
+                        $score = isset($_POST[$input_name]) ? (int)$_POST[$input_name] : 0;
+                        if ($score > $sub_sub_item_data['max_total']) {
+                            $errors[] = "Score for '{$sub_sub_item_data['label']}' cannot exceed {$sub_sub_item_data['max_total']} points.";
                         }
-                        $scores[$full_name] = $score;
+                        $scores[$db_column_name] = $score;
                     }
                 } else {
-                    $full_name = $section_key . '_' . $item_key;
-                    $score = isset($_POST[$full_name]) ? (int)$_POST[$full_name] : 0;
-                    if ($score > $item_data['max']) {
-                        $errors[] = "Score for '{$item_data['label']}' cannot exceed {$item_data['max']} points.";
-                    }
-                    $scores[$full_name] = $score;
+                    // This block is intentionally left empty. If a sub_item has sub_items but no sub_sub_items, and no 'max' itself,
+                    // it's considered a container and not an input field for score collection.
                 }
             }
-        } else {
-            $score = isset($_POST[$section_key]) ? (int)$_POST[$section_key] : 0;
-            if ($score > $section_data['max']) {
-                $errors[] = "Score for '{$section_data['label']}' cannot exceed {$section_data['max']} points.";
+        } elseif (isset($item_data['max_total']) || isset($item_data['max'])) {
+            // This block handles items that are directly under 'items' and have an input field
+            $input_name = $item_key;
+            $db_column_name = $column_mapping[$input_name] ?? $item_key;
+            $score = isset($_POST[$input_name]) ? (int)$_POST[$input_name] : 0;
+            $max_score = $item_data['max_total'] ?? $item_data['max'];
+            if ($score > $max_score) {
+                $errors[] = "Score for '{$item_data['label']}' cannot exceed {$max_score} points.";
             }
-            $scores[$section_key] = $score;
+            $scores[$db_column_name] = $score;
         }
     }
+
+    // Handle masteral_units and doctoral_units separately if they are not direct inputs but need to be stored
+    // For now, assuming they are not collected via direct input fields based on the scoring_structure provided.
+    // If they are meant to be collected, the scoring_structure and render_score_input would need to be updated.
+    // $scores['masteral_units'] = 0; // Default to 0 or retrieve from another source if applicable
+    // $scores['doctoral_units'] = 0; // Default to 0 or retrieve from another source if applicable
 
     if (empty($errors)) {
         // Calculate total score
@@ -155,24 +142,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Prepare for database insertion
         $columns = implode(', ', array_keys($scores));
         $placeholders = implode(', ', array_fill(0, count($scores), '?'));
-        $sql = "INSERT INTO area3_responses ($columns, total, submitted_at) VALUES ($placeholders, ?, NOW())";
+        $sql = "INSERT INTO area1_responses ($columns, total, submitted_at) VALUES ($placeholders, ?, NOW())";
         
         $stmt = $conn->prepare($sql);
-
+    
         if ($stmt) {
-            $types = str_repeat('i', count($scores)) . 'i'; // 'i' for integer questions and one for total
-            $bind_params = array_values($scores);
+            $types = str_repeat('d', count($scores)) . 'd'; // 'd' for float scores, 'd' for total
+            $bind_params = [];
+            foreach ($scores as $score) {
+                $bind_params[] = $score;
+            }
             $bind_params[] = $total_score;
+    
             $stmt->bind_param($types, ...$bind_params);
-
+    
             if ($stmt->execute()) {
-                 $_SESSION['area3_total_score'] = $total_score; // Store total score in session
-                 $_SESSION[$session_key] = true;
-                header("Location: summary.php"); // Redirect to summary.php
-                $_SESSION['survey3_submitted_and_total_shown'] = true; // Set flag to show total on same page
-                 exit();
-             } else {
-                 $errors[] = "Database error: " . $stmt->error;
+                $_SESSION['area1_total_score'] = $total_score; // Store total score in session
+                $_SESSION[$session_key] = true;
+                header("Location: survey2.php"); // Redirect to survey2.php
+                exit();
+            } else {
+                $errors[] = "Database error: " . $stmt->error;
             }
             $stmt->close();
         } else {
@@ -182,10 +172,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-function render_score_input($name, $label, $max, $current_value = '', $details = []) {
+function render_score_input($name, $label, $max_total = null, $max = null, $current_value = '', $details = []) {
+    $display_max = $max_total ?? $max;
     echo '<div class="question-card">';
-    echo '<label>' . $label . ' (Max: ' . $max . ' points)</label>';
-    echo '<input type="number" name="' . $name . '" min="0" max="' . $max . '" value="' . htmlspecialchars($current_value) . '" required>';
+    echo '<label>' . $label . ' (Max: ' . $display_max . ' points)</label>';
+    echo '<input type="number" name="' . $name . '" min="0" max="' . $display_max . '" value="' . htmlspecialchars($current_value) . '" required>';
     echo '<div id="error-' . $name . '" class="error-message-inline"></div>';
     if (!empty($details)) {
         echo '<ul>';
@@ -203,21 +194,57 @@ function render_score_input($name, $label, $max, $current_value = '', $details =
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faculty Evaluation Score Sheet - Community Service</title>
+    <title>Institutional Faculty Ranking</title>
     <style>
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #f6f8fa;
             margin: 0;
             padding: 0;
+            display: flex;
+            justify-content: center; /* Center content horizontally */
+            align-items: flex-start; /* Align items to the top */
+            min-height: 100vh; /* Ensure body takes full viewport height */
         }
         .container {
+            flex: 1;
             max-width: 700px;
-            margin: 32px auto;
+            margin: 32px 16px; /* Adjust margin for centering and spacing */
             background: #fff;
             padding: 24px 32px;
             border-radius: 14px;
             box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        }
+        .score-sidebar {
+            width: 250px;
+            background: #fff;
+            padding: 20px;
+            margin: 32px 16px 32px 0; /* Adjust margin for centering and spacing */
+            border-radius: 14px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+            height: fit-content;
+            position: sticky;
+            top: 32px;
+        }
+        .score-item {
+            background: #f0f4fa;
+            border-left: 4px solid #186098;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+        .score-item.current {
+            background: #e3efff;
+            border-left-color: #0056b3;
+        }
+        .score-item h4 {
+            margin: 0 0 5px 0;
+            color: #2d3a4a;
+        }
+        .score-item p {
+            margin: 0;
+            color: #3b4a5a;
+            font-weight: bold;
         }
         h2 {
             text-align: center;
@@ -258,6 +285,13 @@ function render_score_input($name, $label, $max, $current_value = '', $details =
         }
         .section {
             margin-bottom: 18px;
+        }
+        .sub-item-heading {
+            font-weight: 600;
+            color: #3b4a5a;
+            font-size: 1.05rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
         }
         .question-card {
             background: #f8fafc;
@@ -389,7 +423,7 @@ function render_score_input($name, $label, $max, $current_value = '', $details =
 </head>
 <body>
     <div class="container">
-        <h2>Faculty Evaluation Score Sheet</h2>
+        <h2>Institutional Faculty Ranking</h2>
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://drive.google.com/file/d/1igq8PmlIpvexe-scUFF38Y1-8f41Xkew/view?usp=sharing" alt="QR Code for Faculty Ranking"/>
         <div class="rating-guide">
             <strong>Scoring Instructions:</strong><br>
@@ -402,93 +436,58 @@ function render_score_input($name, $label, $max, $current_value = '', $details =
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-                <form method="post" action="">
-                <?php if (!isset($_SESSION['survey3_submitted_and_total_shown']) || !$_SESSION['survey3_submitted_and_total_shown']): ?>
+                <?php if (!isset($_SESSION['survey_submitted_area1']) || !$_SESSION['survey_submitted_area1']): ?>
                     <form method="post" action="">
-             <?php foreach ($scoring_structure as $section_key => $section_data): ?>
-                 <div class="section">
-                     <h3><?php echo $section_data['label']; ?> (<?php echo $section_data['max_total']; ?> points maximum)</h3>
-                    <?php foreach ($section_data['items'] as $item_key => $item_data): ?>
-                        <?php if (isset($item_data['sub_items'])): ?>
-                            <div class="standard-box">
-                                <div class="standard-title"><?php echo $item_data['label']; ?></div>
-                                <?php if (isset($item_data['description'])): ?>
-                                    <div class="standard-desc"><?php echo $item_data['description']; ?></div>
-                                <?php endif; ?>
-                                <?php if (isset($item_data['details'])): ?>
-                                    <ul>
-                                        <?php foreach ($item_data['details'] as $detail): ?>
-                                            <li><?php echo $detail; ?></li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                <?php endif; ?>
-                            </div>
-                            <?php foreach ($item_data['sub_items'] as $sub_item_key => $sub_item_data): ?>
-                                <?php if (isset($sub_item_data['sub_items'])): ?>
-                                    <div class="standard-box">
-                                        <div class="standard-title"><?php echo $sub_item_data['label']; ?></div>
-                                        <?php if (isset($sub_item_data['description'])): ?>
-                                            <div class="standard-desc"><?php echo $sub_item_data['description']; ?></div>
-                                        <?php endif; ?>
-                                        <?php if (isset($sub_item_data['details'])): ?>
-                                            <ul>
-                                                <?php foreach ($sub_item_data['details'] as $detail): ?>
-                                                    <li><?php echo $detail; ?></li>
-                                                <?php endforeach; ?>
-                                            </ul>
-                                        <?php endif; ?>
-                                    </div>
-                                    <?php foreach ($sub_item_data['sub_items'] as $sub_sub_item_key => $sub_sub_item_data): ?>
-                                        <?php render_score_input(
-                                            $item_key . '_' . $sub_item_key . '_' . $sub_sub_item_key,
-                                            $sub_sub_item_data['label'],
-                                            $sub_sub_item_data['max'],
-                                            $scores[$item_key . '_' . $sub_item_key . '_' . $sub_sub_item_key] ?? '',
-                                            $sub_sub_item_data['details'] ?? []
-                                        ); ?>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
+                        <h3><?php echo $scoring_structure['professional_development']['label']; ?> (<?php echo $scoring_structure['professional_development']['max_total']; ?> points maximum)</h3>
+            <?php foreach ($scoring_structure['professional_development']['items'] as $item_key => $item_data): ?>
+                <div class="section">
+                    <h3><?php echo $item_data['label']; ?></h3>
+                    <?php if (isset($item_data['sub_items'])): ?>
+                        <?php foreach ($item_data['sub_items'] as $sub_item_key => $sub_item_data): ?>
+                            <?php if ($sub_item_key === 'graduate_degrees'): ?>
+                                <h4 class="sub-item-heading"><?php echo $sub_item_data['label']; ?></h4>
+                            <?php endif; ?>
+                            <?php if (isset($sub_item_data['sub_items'])): ?>
+                                <?php foreach ($sub_item_data['sub_items'] as $sub_sub_item_key => $sub_sub_item_data): ?>
                                     <?php render_score_input(
-                                        $item_key . '_' . $sub_item_key,
-                                        $sub_item_data['label'],
-                                        $sub_item_data['max'],
-                                        $scores[$item_key . '_' . $sub_item_key] ?? '',
-                                        $sub_item_data['details'] ?? []
-                                    ); ?>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <div class="standard-box">
-                                <div class="standard-title"><?php echo $item_data['label']; ?></div>
-                                <?php if (isset($item_data['description'])): ?>
-                                    <div class="standard-desc"><?php echo $item_data['description']; ?></div>
-                                <?php endif; ?>
-                                <?php if (isset($item_data['details'])): ?>
-                                    <ul>
-                                        <?php foreach ($item_data['details'] as $detail): ?>
-                                            <li><?php echo $detail; ?></li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                <?php endif; ?>
-                            </div>
-                            <?php render_score_input(
-                                $item_key,
-                                $item_data['label'],
-                                $item_data['max'],
-                                $scores[$item_key] ?? '',
-                                $item_data['details'] ?? []
-                            ); ?>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
+                                    $item_key . '_' . $sub_item_key . '_' . $sub_sub_item_key,
+                                    $sub_sub_item_data['label'],
+                                    $sub_sub_item_data['max_total'] ?? null,
+                                    $sub_sub_item_data['max'] ?? null,
+                                    $scores[$item_key . '_' . $sub_item_key . '_' . $sub_sub_item_key] ?? '',
+                                    $sub_sub_item_data['details'] ?? []
+                                ); ?>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <?php render_score_input(
+                                    $item_key . '_' . $sub_item_key,
+                                    $sub_item_data['label'],
+                                    $sub_item_data['max_total'] ?? null,
+                                    $sub_item_data['max'] ?? null,
+                                    $scores[$item_key . '_' . $sub_item_key] ?? '',
+                                    $sub_item_data['details'] ?? []
+                                ); ?>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <?php render_score_input(
+                            $item_key,
+                            $item_data['label'],
+                            $item_data['max_total'] ?? null,
+                            $item_data['max'] ?? null,
+                            $scores[$item_key] ?? '',
+                            $item_data['details'] ?? []
+                        ); ?>
+                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
             <button type="submit">Next</button>
         </form>
-        <?php elseif (isset($_SESSION['survey3_submitted_and_total_shown']) && $_SESSION['survey3_submitted_and_total_shown'] === true): ?>
+        <?php elseif (isset($_SESSION['survey2_submitted_and_total_shown']) && $_SESSION['survey2_submitted_and_total_shown'] === true): ?>
             <div class="total-score-display">
-                <h3>Area C: Community Service Total Score: <?php echo $_SESSION['area3_total_score']; ?></h3>
-                <form action="summary.php" method="get">
-                    <button type="submit">View Grand Total</button>
+                <h3>Area B: Teaching Competence Total Score: <?php echo $_SESSION['area2_total_score']; ?></h3>
+                <form action="survey3.php" method="get">
+                    <button type="submit">Next</button>
                 </form>
             </div>
          <?php endif; ?>
@@ -524,4 +523,23 @@ function render_score_input($name, $label, $max, $current_value = '', $details =
         });
     </script>
 </body>
+<div class="score-sidebar">
+    <h3>Score Progress</h3>
+    <div class="score-item current">
+        <h4>A. Professional Development</h4>
+        <p>In Progress</p>
+    </div>
+    <div class="score-item">
+        <h4>B. Teaching Competence</h4>
+        <p>Not Started</p>
+    </div>
+    <div class="score-item">
+        <h4>C. Community Service</h4>
+        <p>Not Started</p>
+    </div>
+    <div class="score-item">
+        <h4>Total Score</h4>
+        <p>0 / 300</p>
+    </div>
+</div>
 </html>

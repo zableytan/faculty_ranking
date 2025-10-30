@@ -1,19 +1,24 @@
 <?php
 session_start();
 
-$area1_total = $_SESSION['area1_total_score'] ?? 0;
-$area2_total = $_SESSION['area2_total_score'] ?? 0;
-$area3_total = $_SESSION['area3_total_score'] ?? 0;
+// Check if all surveys are completed
+if (!isset($_SESSION['survey1_submitted_and_total_shown']) || !$_SESSION['survey1_submitted_and_total_shown'] ||
+    !isset($_SESSION['survey2_submitted_and_total_shown']) || !$_SESSION['survey2_submitted_and_total_shown'] ||
+    !isset($_SESSION['survey3_submitted_and_total_shown']) || !$_SESSION['survey3_submitted_and_total_shown'])) {
+    header("Location: survey1.php");
+    exit();
+}
 
-$grand_total = $area1_total + $area2_total + $area3_total;
+// Retrieve total scores from session
+$area1_total_score = $_SESSION['area1_total_score'] ?? 0;
+$area2_total_score = $_SESSION['area2_total_score'] ?? 0;
+$area3_total_score = $_SESSION['area3_total_score'] ?? 0;
 
-// Clear session variables after displaying, if desired
-// unset($_SESSION['area1_total_score']);
-// unset($_SESSION['area2_total_score']);
-// unset($_SESSION['area3_total_score']);
-// unset($_SESSION['survey_submitted_area1']);
-// unset($_SESSION['survey_submitted_area2']);
-// unset($_SESSION['survey_submitted_area3']);
+$grand_total_score = $area1_total_score + $area2_total_score + $area3_total_score;
+
+// Retrieve program and role from session
+$program = $_SESSION['program'] ?? 'N/A';
+$role = $_SESSION['role'] ?? 'N/A';
 
 ?>
 <!DOCTYPE html>
@@ -21,80 +26,141 @@ $grand_total = $area1_total + $area2_total + $area3_total;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faculty Evaluation Summary</title>
+    <title>Survey Summary</title>
     <style>
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #f6f8fa;
             margin: 0;
-            padding: 0;
+            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
         }
         .container {
-            max-width: 600px;
-            background: #fff;
+            background: white;
             padding: 30px;
-            border-radius: 14px;
+            border-radius: 15px;
             box-shadow: 0 4px 24px rgba(0,0,0,0.07);
-            text-align: center;
+            width: 100%;
+            max-width: 600px;
         }
-        h2 {
+        h1 {
             color: #2d3a4a;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .score-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
             margin-bottom: 20px;
         }
-        .total-section {
-            background: #eaf3ff;
-            border-left: 4px solid #186098;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            border-radius: 8px;
-            text-align: left;
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e1e8f0;
         }
-        .total-section p {
-            margin: 5px 0;
-            font-size: 1.1rem;
+        .score-item:last-child {
+            border-bottom: none;
+        }
+        .score-label {
             color: #3b4a5a;
+            font-weight: 500;
         }
-        .grand-total {
-            background: linear-gradient(90deg, #186098 60%, #124C7A 100%);
-            color: #fff;
-            padding: 20px;
+        .score-value {
+            color: #186098;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .total-score {
+            background: #e3efff;
+            border-left: 4px solid #186098;
+            margin-top: 20px;
+        }
+        .completion-message {
+            text-align: center;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 15px;
             border-radius: 8px;
+            margin: 20px 0;
+        }
+        .button-container {
+            display: flex;
+            gap: 15px;
             margin-top: 30px;
         }
-        .grand-total h3 {
-            margin: 0;
-            font-size: 1.5rem;
+        .button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
         }
-        .grand-total p {
-            margin: 5px 0 0;
-            font-size: 1.8rem;
-            font-weight: bold;
+        .exit-button {
+            background: #186098;
+            color: white;
+        }
+        .exit-button:hover {
+            background: #124C7A;
+        }
+        .logout-button {
+            background: #dc3545;
+            color: white;
+        }
+        .logout-button:hover {
+            background: #bb2d3b;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>Faculty Evaluation Summary</h2>
-
-        <div class="total-section">
-            <p><strong>A. Professional Development:</strong> <?php echo $area1_total; ?> points</p>
+        <h1>Survey Summary</h1>
+        
+        <div class="completion-message">
+            <h3>🎉 Congratulations!</h3>
+            <p>You have successfully completed all sections of the faculty ranking survey.</p>
         </div>
 
-        <div class="total-section">
-            <p><strong>B. Teaching Competence:</strong> <?php echo $area2_total; ?> points</p>
+        <div class="score-card">
+            <div class="score-item">
+                <span class="score-label">Program</span>
+                <span class="score-value"><?php echo htmlspecialchars($program); ?></span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Role</span>
+                <span class="score-value"><?php echo htmlspecialchars($role); ?></span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">A. Professional Development</span>
+                <span class="score-value"><?php echo $area1_total_score; ?> points</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">B. Teaching Competence</span>
+                <span class="score-value"><?php echo $area2_total; ?> points</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">C. Community Service</span>
+                <span class="score-value"><?php echo $area3_total; ?> points</span>
+            </div>
+            <div class="score-item total-score">
+                <span class="score-label">Total Score</span>
+                <span class="score-value"><?php echo $grand_total; ?> / 300</span>
+            </div>
         </div>
 
-        <div class="total-section">
-            <p><strong>C. Community Service:</strong> <?php echo $area3_total; ?> points</p>
-        </div>
-
-        <div class="grand-total">
-            <h3>Grand Total Score</h3>
-            <p><?php echo $grand_total; ?> / 300</p>
+        <div class="button-container">
+            <button onclick="window.close();" class="button exit-button">Exit</button>
+            <form method="post" style="flex: 1;">
+                <button type="submit" name="logout" class="button logout-button">Logout</button>
+            </form>
         </div>
     </div>
 </body>

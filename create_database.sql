@@ -1,0 +1,1 @@
+CREATE DATABASE IF NOT EXISTS faculty_ranking_db;

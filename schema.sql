@@ -30,9 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `area1_responses` (
   `id` int(11) NOT NULL,
   `master_degree` int(11) DEFAULT 0,
-  `masteral_units` int(11) DEFAULT 0,
   `phd_degree` int(11) DEFAULT 0,
-  `doctoral_units` int(11) DEFAULT 0,
   `advance_training` int(11) DEFAULT 0,
   `research_publication` int(11) DEFAULT 0,
   `professional_affiliation` int(11) DEFAULT 0,
@@ -49,23 +47,11 @@ CREATE TABLE `area1_responses` (
 
 CREATE TABLE `area2_responses` (
   `id` int(11) NOT NULL,
-  `teaching_experience_dmsf_full_time` int(11) DEFAULT 0,
-  `teaching_experience_dmsf_part_time` int(11) DEFAULT 0,
-  `teaching_experience_other_units` int(11) DEFAULT 0,
-  `administrative_service_dean` int(11) DEFAULT 0,
-  `administrative_service_asst_dean` int(11) DEFAULT 0,
-  `administrative_service_dept_chair` int(11) DEFAULT 0,
-  `administrative_service_section_head` int(11) DEFAULT 0,
-  `academic_committees_chairman` int(11) DEFAULT 0,
-  `academic_committees_member` int(11) DEFAULT 0,
-  `faculty_development_participant` int(11) DEFAULT 0,
-  `faculty_development_organizer` int(11) DEFAULT 0,
-  `faculty_development_speaker` int(11) DEFAULT 0,
-  `faculty_meetings` int(11) DEFAULT 0,
-  `other_school_activities` int(11) DEFAULT 0,
-  `independent_study` int(11) DEFAULT 0,
-  `academic_advising` int(11) DEFAULT 0,
-  `public_service_extension` int(11) DEFAULT 0,
+  `instructional_design` int(11) DEFAULT 0,
+  `lecture_notes` int(11) DEFAULT 0,
+  `evaluation` int(11) DEFAULT 0,
+  `informal_teaching_activities` int(11) DEFAULT 0,
+  `formal_teaching_activities` int(11) DEFAULT 0,
   `total` int(11) DEFAULT 0,
   `submitted_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -73,31 +59,41 @@ CREATE TABLE `area2_responses` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `faculty`
+--
+CREATE TABLE `faculty` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `name` VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
 -- Table structure for table `area3_responses`
 --
 
 CREATE TABLE `area3_responses` (
-  `id` int(11) NOT NULL,
-  `teaching_experience_dmsf_full_time` int(11) DEFAULT 0,
-  `teaching_experience_dmsf_part_time` int(11) DEFAULT 0,
-  `teaching_experience_other_units` int(11) DEFAULT 0,
-  `administrative_service_dean` int(11) DEFAULT 0,
-  `administrative_service_asst_dean` int(11) DEFAULT 0,
-  `administrative_service_dept_chair` int(11) DEFAULT 0,
-  `administrative_service_section_head` int(11) DEFAULT 0,
-  `academic_committees_chairman` int(11) DEFAULT 0,
-  `academic_committees_member` int(11) DEFAULT 0,
-  `faculty_development_participant` int(11) DEFAULT 0,
-  `faculty_development_organizer` int(11) DEFAULT 0,
-  `faculty_development_speaker` int(11) DEFAULT 0,
-  `faculty_meetings` int(11) DEFAULT 0,
-  `other_school_activities` int(11) DEFAULT 0,
-  `independent_study` int(11) DEFAULT 0,
-  `academic_advising` int(11) DEFAULT 0,
-  `public_service_extension` int(11) DEFAULT 0,
-  `total` int(11) DEFAULT 0,
-  `submitted_at` timestamp NOT NULL DEFAULT current_timestamp()
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `teaching_experience_mother_unit` DECIMAL(5, 2) DEFAULT 0.00,
+    `teaching_experience_other_units_part_time` DECIMAL(5, 2) DEFAULT 0.00,
+    `leadership_service_dean` DECIMAL(5, 2) DEFAULT 0.00,
+    `leadership_service_asst_dean` DECIMAL(5, 2) DEFAULT 0.00,
+    `leadership_service_department_chair` DECIMAL(5, 2) DEFAULT 0.00,
+    `leadership_service_section_head` DECIMAL(5, 2) DEFAULT 0.00,
+    `academic_committees_committee_chairman` DECIMAL(5, 2) DEFAULT 0.00,
+    `academic_committees_committee_member` DECIMAL(5, 2) DEFAULT 0.00,
+    `school_activities_faculty_development_participant` DECIMAL(5, 2) DEFAULT 0.00,
+    `school_activities_faculty_development_organizer` DECIMAL(5, 2) DEFAULT 0.00,
+    `school_activities_faculty_development_speaker` DECIMAL(5, 2) DEFAULT 0.00,
+    `school_activities_faculty_meetings` DECIMAL(5, 2) DEFAULT 0.00,
+    `school_activities_other_official_school_activities` DECIMAL(5, 2) DEFAULT 0.00,
+    `independent_study` DECIMAL(5, 2) DEFAULT 0.00,
+    `academic_advising` DECIMAL(5, 2) DEFAULT 0.00,
+    `community_service` DECIMAL(5, 2) DEFAULT 0.00,
+    `public_service_extension` DECIMAL(5, 2) DEFAULT 0.00,
+    `total` DECIMAL(5, 2) DEFAULT 0.00,
+    `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
 
 --
 -- Indexes for dumped tables
@@ -115,11 +111,7 @@ ALTER TABLE `area1_responses`
 ALTER TABLE `area2_responses`
   ADD PRIMARY KEY (`id`);
 
---
--- Indexes for table `area3_responses`
---
-ALTER TABLE `area3_responses`
-  ADD PRIMARY KEY (`id`);
+
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -137,11 +129,7 @@ ALTER TABLE `area1_responses`
 ALTER TABLE `area2_responses`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
---
--- AUTO_INCREMENT for table `area3_responses`
---
-ALTER TABLE `area3_responses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
